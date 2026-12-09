@@ -499,6 +499,37 @@
     table.faq-table td:nth-child(2) { color: var(--muted); }
     table.faq-table td:nth-child(3) { color: #dcfce7; }
 
+    /* Changelog */
+    .changelog-list { display: flex; flex-direction: column; gap: 14px; }
+    .release-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .release-card.latest {
+      border-color: rgba(228, 0, 127, 0.42);
+      background: linear-gradient(180deg, rgba(228, 0, 127, 0.08), var(--surface));
+    }
+    .release-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .release-ver { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
+    .ver-tag {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); color: var(--muted);
+    }
+    .ver-tag.latest {
+      background: rgba(228, 0, 127, 0.2); color: #ff8bc9; border: 1px solid rgba(228, 0, 127, 0.45);
+    }
+    .release-date { font-size: 0.84rem; color: var(--muted); }
+    .release-card ul {
+      padding-left: 20px; display: flex; flex-direction: column; gap: 6px;
+      color: #cfd5e3; font-size: 0.92rem;
+    }
+
     /* Privacy */
     .privacy-card {
       background: rgba(34, 197, 94, 0.08);
@@ -525,6 +556,7 @@
         <a class="nav-pill" href="#install">安裝步驟</a>
         <a class="nav-pill" href="#guide">詳細說明</a>
         <a class="nav-pill" href="#faq">常見問題</a>
+        <a class="nav-pill" href="#changelog">版本紀錄</a>
       </div>
     </div>
   </header>
@@ -903,6 +935,56 @@
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- Changelog -->
+    <section class="block" id="changelog">
+      <h2 class="section-title">版本更新說明</h2>
+      <p class="section-sub">最新版 APK 可直接覆蓋舊版安裝，原本儲存在手機內的商品與效期資料皆會保留。</p>
+
+      <div class="changelog-list">
+        <article class="release-card latest">
+          <div class="release-head">
+            <a class="release-ver" href="https://github.com/snow30093/expiry_app/releases/tag/v1.0.2" target="_blank" rel="noopener">
+              <span>v1.0.2</span>
+              <span class="ver-tag latest">最新版本</span>
+            </a>
+            <span class="release-date">2026-12-09</span>
+          </div>
+          <ul>
+            <li><strong>欄位更名與選填化</strong>：將「到期日期」欄位更名為「<code>效期</code>」，且匯入檔案時 <code>效期</code> 改為<strong>選填欄位</strong>（檔案沒有此欄也能正常匯入並歸入待登錄）。</li>
+            <li><strong>全狀態徹底刪除商品</strong>：在「待登錄」、「未處理」、「即將過期」、「正常」、「已處理」、「全部」與搜尋結果卡片中，皆可長按或點右側「⋮」選擇「<strong>徹底刪除商品</strong>」，從資料庫永久移除商品與全部效期紀錄（適用於下架不再販售商品）。</li>
+            <li><strong>通知取消保護</strong>：強化刪除商品時取消通知的防呆處理，確保刪除與清單刷新流程更穩定。</li>
+          </ul>
+        </article>
+
+        <article class="release-card">
+          <div class="release-head">
+            <a class="release-ver" href="https://github.com/snow30093/expiry_app/releases/tag/v1.0.1" target="_blank" rel="noopener">
+              <span>v1.0.1</span>
+              <span class="ver-tag">歷史版本</span>
+            </a>
+            <span class="release-date">2026-11-26</span>
+          </div>
+          <ul>
+            <li><strong>欄位名稱統一</strong>：將 App 內部欄位名稱、匯出表頭與匯入標準由「有效日期」統一調整為「到期日期」。</li>
+          </ul>
+        </article>
+
+        <article class="release-card">
+          <div class="release-head">
+            <a class="release-ver" href="https://github.com/snow30093/expiry_app/releases/tag/v1.0.0" target="_blank" rel="noopener">
+              <span>v1.0.0</span>
+              <span class="ver-tag">初始發佈</span>
+            </a>
+            <span class="release-date">2026-11-26</span>
+          </div>
+          <ul>
+            <li><strong>正式發佈</strong>：支援一維條碼即時掃描（比對國碼／店內碼）、單手作業介面、每日早上 09:00 彙總推播提醒、西元／民國年日期輸入、Excel / CSV 雙向匯入匯出與純本機 SQLite 離線儲存。</li>
+            <li><strong>安全與識別強化</strong>：啟用專屬套件識別碼 <code>github.snow30093.expiry_app</code> 與 <code>allowBackup="false"</code> 保護本機資料庫。</li>
+          </ul>
+        </article>
       </div>
     </section>
 
