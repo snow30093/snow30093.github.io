@@ -558,11 +558,11 @@
         <div class="meta-grid">
           <div class="meta-item">
             <span>目前版本</span>
-            <strong>v1.0.1（arm64-v8a）</strong>
+            <strong>v1.0.2（arm64-v8a）</strong>
           </div>
           <div class="meta-item">
             <span>檔案大小</span>
-            <strong>約 25.5 MB</strong>
+            <strong>約 25.6 MB</strong>
           </div>
           <div class="meta-item">
             <span>網路需求</span>
@@ -573,7 +573,7 @@
         <div class="sha-row">
           <div>
             <strong>SHA-256：</strong>
-            <span class="sha-text" id="shaValue">63E538DBBBD104F594DDFC3B03F984ECC72A04CE56CE33944C3878CA920BD37D</span>
+            <span class="sha-text" id="shaValue">BB3E0BD43135F8AA5E47E9798AB25815C56EA2B7A50DA2F44855B82E00FDD094</span>
           </div>
           <button class="copy-btn" type="button" id="copyShaBtn">複製雜湊</button>
         </div>
@@ -790,6 +790,7 @@
               <li><strong>多元日期格式</strong>：支援直接打字輸入 <code>2027/3/15</code>、<code>2027-03-15</code>、<code>20270315</code>、民國年 <code>116/3/15</code>，或按欄位旁的月曆圖示選擇。</li>
               <li><strong>修改保留規則</strong>：只改品名、店內碼或國碼時，原本紀錄與「已處理」狀態會完整保留；修改部門或到期日則會重新計算狀態與提醒日。</li>
               <li><strong>修改國碼保護</strong>：改國碼時效期紀錄會一併移轉至新國碼；若新國碼已被其他商品使用會自動擋下提醒。</li>
+              <li><strong>徹底刪除下架商品</strong>：所有狀態分頁（含「待登錄」與搜尋結果）皆可長按卡片或點右側「⋮」→「徹底刪除商品」，從資料庫永久移除商品與全部效期紀錄。</li>
             </ul>
           </div>
         </details>
@@ -810,7 +811,7 @@
           <div class="guide-body">
             <ul>
               <li><strong>支援格式</strong>：匯入支援 <code>.xlsx</code>、<code>.xls</code>（Excel 97–2003）、<code>.csv</code>（自動辨識 UTF-8 與 Big5）；匯出支援 <code>.xlsx</code>（推薦）與 <code>.csv</code>（檔名預設為 <code>效期資料_日期.xlsx</code>）。</li>
-              <li><strong>必要欄位名稱</strong>（第一列或 Excel 前 10 列內，順序不限）：<code>國碼</code>（舊檔寫 <code>條碼</code> 也可）、<code>部門</code>、<code>店內碼</code>、<code>品名</code>、<code>到期日期</code>（填 <code>0</code> 或空白表示待登錄）。</li>
+              <li><strong>必要欄位名稱</strong>（第一列或 Excel 前 10 列內，順序不限）：<code>國碼</code>（舊檔寫 <code>條碼</code> 也可）、<code>部門</code>、<code>店內碼</code>、<code>品名</code>；<code>效期</code> 為<strong>選填欄位</strong>（省略、填 <code>0</code> 或空白皆歸入待登錄）。</li>
               <li><strong>匯入不覆蓋已登錄日期</strong>：重新匯入最新商品檔時，已有登錄到期日的商品會保留原日期，僅更新品名、部門與店內碼；匯出的檔案也可直接匯入另一支手機換機交接。</li>
             </ul>
             <div class="tip-box">
@@ -867,7 +868,7 @@
             </tr>
             <tr>
               <td>匯入中止「缺少欄位」</td>
-              <td>標題列缺少部門、品名、國碼、店內碼或到期日期</td>
+              <td>標題列缺少部門、品名、國碼或店內碼（<code>效期</code> 為選填）</td>
               <td>補齊缺少的欄位名稱後再匯入</td>
             </tr>
             <tr>
