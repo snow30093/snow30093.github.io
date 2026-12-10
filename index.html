@@ -1682,9 +1682,31 @@
       const lyricBox = document.getElementById('musicLyricBox');
       const lyricLine = document.getElementById('musicLyricLine');
 
+      const LYRIC_LEAD_SEC = 0.3;
       let currentLyrics = [];
       let activeLyricIdx = -2;
       let lyricSwapTimer = null;
+      let lyricRafId = 0;
+
+      function startLyricLoop() {
+        if (lyricRafId) return;
+        const step = () => {
+          if (audio.paused || audio.ended) {
+            lyricRafId = 0;
+            return;
+          }
+          syncLyricByTime(audio.currentTime);
+          lyricRafId = requestAnimationFrame(step);
+        };
+        lyricRafId = requestAnimationFrame(step);
+      }
+
+      function stopLyricLoop() {
+        if (lyricRafId) {
+          cancelAnimationFrame(lyricRafId);
+          lyricRafId = 0;
+        }
+      }
 
       function setLyricText(text) {
         if (lyricSwapTimer) clearTimeout(lyricSwapTimer);
@@ -1723,9 +1745,10 @@
           }
           return;
         }
+        const targetSec = sec + LYRIC_LEAD_SEC;
         let found = -1;
         for (let i = currentLyrics.length - 1; i >= 0; i--) {
-          if (sec >= currentLyrics[i].time) {
+          if (targetSec >= currentLyrics[i].time) {
             found = i;
             break;
           }
@@ -2071,9 +2094,16 @@
         }
       });
 
-      audio.addEventListener('play', syncPlayUI);
-      audio.addEventListener('pause', syncPlayUI);
+      audio.addEventListener('play', () => {
+        syncPlayUI();
+        startLyricLoop();
+      });
+      audio.addEventListener('pause', () => {
+        syncPlayUI();
+        stopLyricLoop();
+      });
       audio.addEventListener('ended', () => {
+        stopLyricLoop();
         if (PLAYLIST.length > 1) {
           loadTrack(currentIndex + 1, isLoop || currentIndex < PLAYLIST.length - 1);
         } else {
