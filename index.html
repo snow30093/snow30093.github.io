@@ -39,6 +39,54 @@
       padding-bottom: 64px;
     }
 
+    body.subpage-open {
+      overflow: hidden;
+    }
+
+    /* 無縫子頁覆蓋層（讓音樂播放器常駐不中斷） */
+    .subpage-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 35;
+      background: #0c0d12;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease, bottom 0.3s ease;
+    }
+
+    .subpage-overlay.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .subpage-overlay[hidden] {
+      display: none;
+    }
+
+    body.player-collapsed .subpage-overlay {
+      bottom: 0;
+    }
+
+    .subpage-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0c0d12;
+    }
+
+    @media (max-width: 540px) {
+      .subpage-overlay {
+        bottom: calc(62px + env(safe-area-inset-bottom));
+      }
+      body.player-collapsed .subpage-overlay {
+        bottom: 0;
+      }
+    }
+
     a { color: inherit; text-decoration: none; }
 
     #bgCanvas {
@@ -1039,6 +1087,11 @@
     </div>
   </footer>
 
+  <!-- 無縫子頁檢視（維持音樂不中斷） -->
+  <div id="subpageOverlay" class="subpage-overlay" hidden aria-label="效期提醒 App 頁面">
+    <iframe id="subpageFrame" class="subpage-frame" title="效期提醒 App — 使用說明與 APK 下載"></iframe>
+  </div>
+
   <!-- 手機版音量調整浮條 -->
   <div id="musicVolPopover" class="music-vol-popover" hidden role="dialog" aria-label="音量調整">
     <button id="musicPopMute" class="music-btn" type="button" title="靜音" aria-label="靜音">
@@ -1785,6 +1838,67 @@
       syncVolUI();
       syncPlayUI();
       setCollapsed(localStorage.getItem('idx_music_collapsed') === '1');
+    })();
+
+    /* ===== 無縫開啟效期提醒 App（全程不斷音） ===== */
+    (() => {
+      const overlay = document.getElementById('subpageOverlay');
+      const frame = document.getElementById('subpageFrame');
+      const DEFAULT_TITLE = document.title;
+      const EXPIRY_URL = './expiry-app/index.html';
+      let isOpen = false;
+      let closeTimer = null;
+
+      function openExpiry(pushHistory = true) {
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+        if (!frame.dataset.loaded) {
+          frame.src = EXPIRY_URL;
+          frame.dataset.loaded = '1';
+        }
+        overlay.hidden = false;
+        document.body.classList.add('subpage-open');
+        requestAnimationFrame(() => overlay.classList.add('is-visible'));
+        document.title = '效期提醒 App — 使用說明與 APK 下載';
+        isOpen = true;
+        if (pushHistory && location.hash !== '#expiry-app') {
+          history.pushState({ subpage: 'expiry' }, '', '#expiry-app');
+        }
+      }
+
+      function closeExpiry(updateHistory = true) {
+        if (!isOpen) return;
+        isOpen = false;
+        overlay.classList.remove('is-visible');
+        document.body.classList.remove('subpage-open');
+        document.title = DEFAULT_TITLE;
+        closeTimer = setTimeout(() => { overlay.hidden = true; }, 220);
+        if (updateHistory && location.hash === '#expiry-app') {
+          history.back();
+        }
+      }
+
+      document.querySelectorAll('a[href="./expiry-app/index.html"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          openExpiry(true);
+        });
+      });
+
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'CLOSE_SUBPAGE') {
+          closeExpiry(true);
+        }
+      });
+
+      window.addEventListener('popstate', () => {
+        if (location.hash === '#expiry-app') openExpiry(false);
+        else closeExpiry(false);
+      });
+
+      if (location.hash === '#expiry-app') {
+        openExpiry(false);
+      }
     })();
   </script>
 </body>

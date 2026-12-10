@@ -1054,6 +1054,20 @@
       el.addEventListener('mouseenter', () => setHighlight(el.dataset.region));
       el.addEventListener('mouseleave', () => setHighlight(null));
     });
+
+    // 若內嵌於首頁無縫音樂模式，攔截返回首頁與跨頁導覽避免音樂中斷或巢狀載入
+    if (window.self !== window.top) {
+      document.body.style.paddingBottom = '64px';
+      document.querySelectorAll('a[href="../index.html"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'CLOSE_SUBPAGE' }, '*');
+        });
+      });
+      document.querySelectorAll('a[href="../starsand.html"]').forEach(a => {
+        a.setAttribute('target', '_top');
+      });
+    }
   </script>
 </body>
 </html>
