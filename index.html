@@ -356,9 +356,46 @@
       margin: 0 auto;
       padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
       display: grid;
-      grid-template-columns: minmax(160px, 1fr) auto minmax(220px, 1fr);
+      grid-template-columns: minmax(150px, 210px) auto minmax(160px, 1fr) auto;
       align-items: center;
       gap: 16px;
+    }
+
+    /* 單行平滑切換動態歌詞 */
+    .music-lyric-box {
+      min-width: 0;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0 8px;
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    }
+
+    .music-lyric-line {
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #e8ecf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    .music-lyric-line.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .music-lyric-line.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
     }
 
     .music-track {
@@ -764,6 +801,31 @@
         grid-template-columns: minmax(0, 1fr) auto auto;
         gap: 10px;
       }
+      .music-lyric-box {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: calc(100% + 6px);
+        height: auto;
+        min-height: 26px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(11, 12, 18, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+        mask-image: none;
+        -webkit-mask-image: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .music-dock.is-playing .music-lyric-box.has-lyric {
+        opacity: 1;
+      }
+      .music-lyric-line {
+        font-size: 0.8rem;
+      }
       .music-vol-slider,
       #musicPrev,
       #musicNext,
@@ -984,6 +1046,10 @@
         <span class="music-time"><strong id="musicCur">0:00</strong> / <span id="musicDur">0:00</span></span>
       </div>
 
+      <div id="musicLyricBox" class="music-lyric-box" aria-live="polite">
+        <span id="musicLyricLine" class="music-lyric-line"></span>
+      </div>
+
       <div class="music-right">
         <button id="musicLoop" class="music-btn is-active" type="button" title="單曲循環：開" aria-label="切換循環播放" aria-pressed="true">
           <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
@@ -1067,6 +1133,72 @@
 
     /* ===== 首頁音樂播放器邏輯（支援 ID3 標題/作曲者讀取、歌曲庫擴充與收合） ===== */
     (() => {
+      const LYRICS_LRC = {
+        '失控的火花': `
+[00:03.50] Spark it up, yeah, we're burning bright tonight
+[00:17.00] 你的眼神像一道閃電 劃破我平靜世界
+[00:20.70] 明知靠近會被燙傷 卻還是一無反顧向前
+[00:24.50] 心跳跟著節拍在狂奔 早就忘記什麼叫後悔
+[00:28.00] 就算愛只是短暫一瞬間 我也願燃燒到最後一夜
+[00:32.00] 不要說我們沒有明天
+[00:35.70] 不要管結局會有多危險
+[00:39.30] 把所有的眼淚 都交給這黑夜
+[00:43.00] 在熄滅之前 再愛我一遍
+[00:46.50] 像一場失控的火花 在夜空盡情地綻放啊
+[00:50.30] 就算下一秒會墜落成灰 也不怕痛到心碎啊
+[00:54.00] 燃燒吧 炙熱的火花 把所有遺憾全都燒化
+[00:57.70] 就算留不住你的溫柔 我也陪你燃燒到最後一秒啊
+[01:02.00] 燃燒吧 別回頭看啊
+[01:05.70] 燦爛到最後一秒啊
+[01:09.50] Spark it up, burn it bright, spark it up through the night
+[01:14.00] 照亮整個黑夜
+[01:17.00] 愛情像一場高速失控的煙火秀
+[01:20.70] 越是危險越讓人上癮 根本停不了手
+[01:24.50] 你說太快燃盡會留下滿身的傷口
+[01:28.00] 我說沒愛到發燙才真的不知道回頭
+[01:32.00] 節拍接近紅線 推著我們衝破防線
+[01:35.50] 別再猶豫 把理智甩在身後就在今夜
+[01:39.30] 不要說我們沒有明天
+[01:43.00] 不要管結局會有多危險
+[01:46.70] 把所有的思念 都交給這黑夜
+[01:50.30] 在熄滅之前 再抱緊一點
+[01:54.00] 像一場失控的火花 在夜空盡情地綻放啊
+[01:57.70] 就算下一秒會墜落成灰 也不怕痛到心碎啊
+[02:01.50] 燃燒吧 炙熱的火花 把所有遺憾全都燒化
+[02:05.30] 就算留不住你的溫柔 我也陪你燃燒到最後一秒啊
+[02:09.50] 燃燒吧 別回頭看啊
+[02:13.30] 燦爛到最後一秒啊
+[02:17.00] 如果相遇注定要散場
+[02:20.70] 我寧願陪你做最亮的光
+[02:24.50] 哪怕只剩一秒鐘的滾燙
+[02:28.30] 也要深深烙印在彼此心上
+[02:32.50] ♪
+[02:39.50] 像一場失控的火花 在夜空盡情地綻放啊
+[02:43.30] 就算下一秒會墜落成灰 也不怕痛到心碎啊
+[02:47.00] 燃燒吧 炙熱的火花 把所有遺憾全都燒化
+[02:50.70] 就算留不住你的溫柔 我也陪你燃燒到最後一秒啊
+[02:55.00] 燃燒吧 別回頭看啊
+[02:58.70] 燦爛到最後一秒啊
+[03:02.50] Spark it up, burn it bright
+[03:06.30] 燦爛到最後一秒啊
+[03:12.00] 燦爛到最後一秒啊
+[03:17.50] 
+        `
+      };
+
+      function parseLrc(lrcText) {
+        if (!lrcText) return [];
+        const lines = [];
+        const re = /\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/;
+        for (const raw of lrcText.split('\n')) {
+          const m = raw.trim().match(re);
+          if (!m) continue;
+          const time = Number(m[1]) * 60 + Number(m[2]);
+          lines.push({ time, text: m[3].trim() });
+        }
+        return lines.sort((a, b) => a.time - b.time);
+      }
+
       const PLAYLIST = [
         { src: './music/home/失控的火花.mp3', title: '失控的火花', artist: 'tm30093' },
         { src: './music/home/失控的火花（Modern EDM Remix.mp3', title: '失控的火花（Modern EDM Remix', artist: 'tm30093' },
@@ -1150,6 +1282,62 @@
       const libMeta = document.getElementById('musicLibMeta');
       const libLoopBtn = document.getElementById('musicLibLoop');
       const collapseBtn = document.getElementById('musicCollapse');
+      const lyricBox = document.getElementById('musicLyricBox');
+      const lyricLine = document.getElementById('musicLyricLine');
+
+      let currentLyrics = [];
+      let activeLyricIdx = -2;
+      let lyricSwapTimer = null;
+
+      function setLyricText(text) {
+        if (lyricSwapTimer) clearTimeout(lyricSwapTimer);
+        if (!text) {
+          lyricLine.classList.remove('is-visible');
+          lyricLine.classList.add('is-leaving');
+          lyricBox.classList.remove('has-lyric');
+          lyricSwapTimer = setTimeout(() => {
+            lyricLine.textContent = '';
+            lyricLine.classList.remove('is-leaving');
+          }, 260);
+          return;
+        }
+        lyricBox.classList.add('has-lyric');
+        if (!lyricLine.textContent) {
+          lyricLine.textContent = text;
+          lyricLine.classList.remove('is-leaving');
+          requestAnimationFrame(() => lyricLine.classList.add('is-visible'));
+          return;
+        }
+        lyricLine.classList.remove('is-visible');
+        lyricLine.classList.add('is-leaving');
+        lyricSwapTimer = setTimeout(() => {
+          lyricLine.textContent = text;
+          lyricLine.classList.remove('is-leaving');
+          void lyricLine.offsetWidth;
+          lyricLine.classList.add('is-visible');
+        }, 180);
+      }
+
+      function syncLyricByTime(sec) {
+        if (!currentLyrics.length) {
+          if (activeLyricIdx !== -1) {
+            activeLyricIdx = -1;
+            setLyricText('');
+          }
+          return;
+        }
+        let found = -1;
+        for (let i = currentLyrics.length - 1; i >= 0; i--) {
+          if (sec >= currentLyrics[i].time) {
+            found = i;
+            break;
+          }
+        }
+        if (found !== activeLyricIdx) {
+          activeLyricIdx = found;
+          setLyricText(found >= 0 ? currentLyrics[found].text : '');
+        }
+      }
 
       const PLAY_PATH = 'M8 5v14l11-7z';
       const PAUSE_PATH = 'M6 5h4v14H6zm8 0h4v14h-4z';
@@ -1242,6 +1430,9 @@
         const track = PLAYLIST[currentIndex];
         const encodedSrc = encodeURI(track.src);
         audio.src = encodedSrc;
+        currentLyrics = parseLrc(LYRICS_LRC[track.title] || '');
+        activeLyricIdx = -2;
+        setLyricText('');
         syncTrackMetaUI();
         curEl.textContent = '0:00';
         durEl.textContent = '0:00';
@@ -1285,6 +1476,7 @@
         progressFill.style.width = `${ratio * 100}%`;
         curEl.textContent = fmtTime(audio.currentTime);
         progressWrap.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+        syncLyricByTime(audio.currentTime);
       }
 
       playBtn.addEventListener('click', () => {
@@ -1378,6 +1570,7 @@
       });
 
       audio.addEventListener('timeupdate', () => {
+        syncLyricByTime(audio.currentTime);
         if (isDragging) return;
         curEl.textContent = fmtTime(audio.currentTime);
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
