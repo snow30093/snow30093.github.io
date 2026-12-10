@@ -944,7 +944,7 @@
     <div class="music-library-head">
       <div class="music-library-head-left">
         <h3>歌曲庫</h3>
-        <span id="musicLibMeta">1 首曲目</span>
+        <span id="musicLibMeta">6 首曲目</span>
       </div>
       <button id="musicLibLoop" class="music-lib-loop-btn is-active" type="button" aria-pressed="true">循環：開</button>
     </div>
@@ -966,7 +966,7 @@
           </div>
         </div>
         <div class="music-meta">
-          <div id="musicTitle" class="music-title">ONE</div>
+          <div id="musicTitle" class="music-title">失控的火花</div>
           <div id="musicSub" class="music-sub">tm30093</div>
         </div>
       </div>
@@ -996,7 +996,7 @@
         <button id="musicLibToggle" class="music-btn music-lib-btn" type="button" title="開啟歌曲庫" aria-label="歌曲庫" aria-expanded="false" aria-controls="musicLibrary">
           <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
           <span class="music-lib-label">歌曲庫</span>
-          <span id="musicLibCount" class="music-lib-count">1</span>
+          <span id="musicLibCount" class="music-lib-count">6</span>
         </button>
         <button id="musicCollapse" class="music-btn" type="button" title="收合播放器" aria-label="收合播放器">
           <svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
@@ -1008,7 +1008,7 @@
   <!-- 收合後顯示的展開懸浮按鈕 -->
   <button id="musicExpandFab" class="music-expand-fab" type="button" hidden aria-label="展開音樂播放器">
     <span class="music-fab-dot" aria-hidden="true"></span>
-    <span id="musicFabLabel">ONE</span>
+    <span id="musicFabLabel">失控的火花</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
   </button>
 
@@ -1068,7 +1068,12 @@
     /* ===== 首頁音樂播放器邏輯（支援 ID3 標題/作曲者讀取、歌曲庫擴充與收合） ===== */
     (() => {
       const PLAYLIST = [
-        { src: './music/one.mp3', title: 'ONE', artist: 'tm30093' }
+        { src: './music/home/失控的火花.mp3', title: '失控的火花', artist: 'tm30093' },
+        { src: './music/home/失控的火花（Modern EDM Remix.mp3', title: '失控的火花（Modern EDM Remix', artist: 'tm30093' },
+        { src: './music/home/one.mp3', title: 'ONE', artist: 'tm30093' },
+        { src: './music/home/碰不到的天涯.mp3', title: '碰不到的天涯', artist: 'tm30093' },
+        { src: './music/home/空著的另一邊.mp3', title: '空著的另一邊', artist: 'tm30093' },
+        { src: './music/home/午夜漂移.mp3', title: '午夜漂移', artist: 'tm30093' }
       ];
 
       function decodeId3Text(bytes) {
@@ -1174,9 +1179,10 @@
       }
 
       function syncLoopUI() {
+        const modeText = PLAYLIST.length > 1 ? '清單循環' : '單曲循環';
         loopBtn.classList.toggle('is-active', isLoop);
         loopBtn.setAttribute('aria-pressed', String(isLoop));
-        loopBtn.title = isLoop ? '單曲循環：開' : '單曲循環：關';
+        loopBtn.title = isLoop ? `${modeText}：開` : `${modeText}：關`;
         if (libLoopBtn) {
           libLoopBtn.classList.toggle('is-active', isLoop);
           libLoopBtn.setAttribute('aria-pressed', String(isLoop));
@@ -1234,7 +1240,8 @@
       function loadTrack(idx, autoplay = false) {
         currentIndex = (idx + PLAYLIST.length) % PLAYLIST.length;
         const track = PLAYLIST[currentIndex];
-        audio.src = track.src;
+        const encodedSrc = encodeURI(track.src);
+        audio.src = encodedSrc;
         syncTrackMetaUI();
         curEl.textContent = '0:00';
         durEl.textContent = '0:00';
@@ -1246,7 +1253,7 @@
 
         if (!track._tagLoaded) {
           track._tagLoaded = true;
-          readMp3Tags(track.src).then((tags) => {
+          readMp3Tags(encodedSrc).then((tags) => {
             if (!tags) return;
             if (tags.title) track.title = tags.title;
             if (tags.artist) track.artist = tags.artist;
