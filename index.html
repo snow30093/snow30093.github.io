@@ -745,6 +745,45 @@
       background: rgba(255, 255, 255, 0.02);
     }
 
+    /* 手機版彈出式音量控制條 */
+    .music-vol-popover {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 46;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(16, 18, 28, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .music-vol-popover[hidden] {
+      display: none;
+    }
+
+    .music-vol-popover .music-vol-slider {
+      display: block;
+      flex: 1;
+      width: auto;
+      height: 6px;
+    }
+
+    .music-vol-pct {
+      min-width: 38px;
+      text-align: right;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
     /* 收合後的右下角懸浮展開鈕 */
     .music-expand-fab {
       position: fixed;
@@ -853,36 +892,35 @@
         gap: 8px;
       }
       .music-track {
-        gap: 10px;
+        gap: 8px;
       }
       .music-disc {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
       }
       .music-title {
-        font-size: 0.9rem;
+        font-size: 0.88rem;
       }
       .music-sub {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
       }
       .music-btn {
         width: 34px;
         height: 34px;
       }
       .music-play-btn {
-        width: 40px;
-        height: 40px;
+        width: 38px;
+        height: 38px;
       }
       .music-lib-btn {
         width: auto;
-        padding: 0 9px;
+        padding: 0 8px;
       }
-      #musicLoop,
-      #musicMute {
+      #musicLoop {
         display: none;
       }
       .music-right {
-        gap: 6px;
+        gap: 4px;
       }
       .music-library {
         left: 12px;
@@ -1000,6 +1038,15 @@
       </span>
     </div>
   </footer>
+
+  <!-- 手機版音量調整浮條 -->
+  <div id="musicVolPopover" class="music-vol-popover" hidden role="dialog" aria-label="音量調整">
+    <button id="musicPopMute" class="music-btn" type="button" title="靜音" aria-label="靜音">
+      <svg viewBox="0 0 24 24"><path id="musicPopVolIcon" d="M4 9v6h4l5 4V5L8 9zm12 .2v5.6a3.5 3.5 0 0 0 0-5.6z"/></svg>
+    </button>
+    <input id="musicPopVol" class="music-vol-slider" type="range" min="0" max="100" value="75" aria-label="手機音量" />
+    <span id="musicVolPct" class="music-vol-pct">75%</span>
+  </div>
 
   <!-- 歌曲庫彈出面板 -->
   <aside id="musicLibrary" class="music-library" hidden aria-label="歌曲庫">
@@ -1314,6 +1361,11 @@
       const muteBtn = document.getElementById('musicMute');
       const volIcon = document.getElementById('musicVolIcon');
       const volSlider = document.getElementById('musicVol');
+      const volPopover = document.getElementById('musicVolPopover');
+      const popMuteBtn = document.getElementById('musicPopMute');
+      const popVolIcon = document.getElementById('musicPopVolIcon');
+      const popVolSlider = document.getElementById('musicPopVol');
+      const volPct = document.getElementById('musicVolPct');
       const titleEl = document.getElementById('musicTitle');
       const subEl = document.getElementById('musicSub');
       const curEl = document.getElementById('musicCur');
@@ -1394,10 +1446,43 @@
       let isDragging = false;
 
       const savedVol = Number(localStorage.getItem('idx_music_vol'));
-      const initialVol = Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 100 ? savedVol : 75;
-      volSlider.value = String(initialVol);
-      audio.volume = initialVol / 100;
-      audio.muted = localStorage.getItem('idx_music_muted') === '1';
+      let currentVol = Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 100 ? savedVol : 75;
+      let isMuted = localStorage.getItem('idx_music_muted') === '1';
+      let audioCtx = null;
+      let gainNode = null;
+
+      function ensureAudioGraph() {
+        if (audioCtx || !location.protocol.startsWith('http')) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          audioCtx = new AC();
+          const source = audioCtx.createMediaElementSource(audio);
+          gainNode = audioCtx.createGain();
+          source.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          applyAudioGain();
+        } catch {
+          audioCtx = null;
+          gainNode = null;
+        }
+      }
+
+      function applyAudioGain() {
+        const effective = isMuted ? 0 : currentVol / 100;
+        if (gainNode && audioCtx) {
+          gainNode.gain.setValueAtTime(effective, audioCtx.currentTime);
+          audio.volume = 1;
+          audio.muted = isMuted;
+        } else {
+          audio.volume = effective;
+          audio.muted = isMuted;
+        }
+      }
+
+      volSlider.value = String(currentVol);
+      popVolSlider.value = String(currentVol);
+      applyAudioGain();
 
       function fmtTime(sec) {
         if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -1406,9 +1491,34 @@
       }
 
       function syncVolUI() {
-        const silent = audio.muted || audio.volume === 0;
-        volIcon.setAttribute('d', silent ? VOL_OFF_PATH : VOL_ON_PATH);
-        muteBtn.title = silent ? '取消靜音' : '靜音';
+        const silent = isMuted || currentVol === 0;
+        const iconPath = silent ? VOL_OFF_PATH : VOL_ON_PATH;
+        volIcon.setAttribute('d', iconPath);
+        popVolIcon.setAttribute('d', iconPath);
+        volSlider.value = String(currentVol);
+        popVolSlider.value = String(currentVol);
+        volPct.textContent = `${isMuted ? 0 : currentVol}%`;
+        muteBtn.title = window.innerWidth <= 820 ? '調整音量' : (silent ? '取消靜音' : '靜音');
+        popMuteBtn.title = silent ? '取消靜音' : '靜音';
+      }
+
+      function setVolPopoverOpen(open) {
+        volPopover.hidden = !open;
+        if (open) setLibraryOpen(false);
+        if (window.innerWidth <= 820) {
+          muteBtn.classList.toggle('is-active', open);
+        } else {
+          muteBtn.classList.remove('is-active');
+        }
+      }
+
+      function playAudioSafely() {
+        ensureAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        applyAudioGain();
+        audio.play().catch(() => {});
       }
 
       function syncLoopUI() {
@@ -1459,7 +1569,7 @@
           `;
           btn.addEventListener('click', () => {
             if (idx === currentIndex) {
-              if (audio.paused) audio.play().catch(() => {});
+              if (audio.paused) playAudioSafely();
               else audio.pause();
             } else {
               loadTrack(idx, true);
@@ -1485,7 +1595,7 @@
         progressWrap.setAttribute('aria-valuenow', '0');
         syncLoopUI();
         renderLibrary();
-        if (autoplay) audio.play().catch(() => {});
+        if (autoplay) playAudioSafely();
 
         if (!track._tagLoaded) {
           track._tagLoaded = true;
@@ -1503,12 +1613,16 @@
         dock.classList.toggle('is-collapsed', collapsed);
         document.body.classList.toggle('player-collapsed', collapsed);
         expandFab.hidden = !collapsed;
-        if (collapsed) setLibraryOpen(false);
+        if (collapsed) {
+          setLibraryOpen(false);
+          setVolPopoverOpen(false);
+        }
         localStorage.setItem('idx_music_collapsed', collapsed ? '1' : '0');
       }
 
       function setLibraryOpen(open) {
         libPanel.hidden = !open;
+        if (open) setVolPopoverOpen(false);
         libToggle.classList.toggle('is-active', open);
         libToggle.setAttribute('aria-expanded', String(open));
       }
@@ -1525,14 +1639,14 @@
       }
 
       playBtn.addEventListener('click', () => {
-        if (audio.paused) audio.play().catch(() => {});
+        if (audio.paused) playAudioSafely();
         else audio.pause();
       });
 
       prevBtn.addEventListener('click', () => {
         if (PLAYLIST.length === 1 || audio.currentTime > 3) {
           audio.currentTime = 0;
-          if (audio.paused) audio.play().catch(() => {});
+          if (audio.paused) playAudioSafely();
         } else {
           loadTrack(currentIndex - 1, true);
         }
@@ -1541,7 +1655,7 @@
       nextBtn.addEventListener('click', () => {
         if (PLAYLIST.length === 1) {
           audio.currentTime = 0;
-          if (audio.paused) audio.play().catch(() => {});
+          if (audio.paused) playAudioSafely();
         } else {
           loadTrack(currentIndex + 1, true);
         }
@@ -1555,22 +1669,44 @@
       loopBtn.addEventListener('click', toggleLoop);
       if (libLoopBtn) libLoopBtn.addEventListener('click', toggleLoop);
 
-      muteBtn.addEventListener('click', () => {
-        audio.muted = !audio.muted;
-        localStorage.setItem('idx_music_muted', audio.muted ? '1' : '0');
+      const toggleMute = () => {
+        ensureAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        isMuted = !isMuted;
+        localStorage.setItem('idx_music_muted', isMuted ? '1' : '0');
+        applyAudioGain();
         syncVolUI();
-      });
+      };
 
-      volSlider.addEventListener('input', () => {
-        const val = Number(volSlider.value);
-        audio.volume = val / 100;
-        if (val > 0 && audio.muted) {
-          audio.muted = false;
+      const onVolumeInput = (rawVal) => {
+        ensureAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        currentVol = Number(rawVal);
+        if (currentVol > 0 && isMuted) {
+          isMuted = false;
           localStorage.setItem('idx_music_muted', '0');
         }
-        localStorage.setItem('idx_music_vol', String(val));
+        localStorage.setItem('idx_music_vol', String(currentVol));
+        applyAudioGain();
         syncVolUI();
+      };
+
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.innerWidth <= 820) {
+          setVolPopoverOpen(volPopover.hidden);
+        } else {
+          toggleMute();
+        }
       });
+
+      popMuteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMute();
+      });
+
+      volSlider.addEventListener('input', () => onVolumeInput(volSlider.value));
+      popVolSlider.addEventListener('input', () => onVolumeInput(popVolSlider.value));
 
       libToggle.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1581,6 +1717,16 @@
         if (!libPanel.hidden && !libPanel.contains(e.target) && !libToggle.contains(e.target)) {
           setLibraryOpen(false);
         }
+        if (!volPopover.hidden && !volPopover.contains(e.target) && !muteBtn.contains(e.target)) {
+          setVolPopoverOpen(false);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 820 && !volPopover.hidden) {
+          setVolPopoverOpen(false);
+        }
+        syncVolUI();
       });
 
       collapseBtn.addEventListener('click', () => setCollapsed(true));
