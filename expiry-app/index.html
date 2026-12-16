@@ -590,7 +590,7 @@
         <div class="meta-grid">
           <div class="meta-item">
             <span>目前版本</span>
-            <strong>v1.0.3（arm64-v8a）</strong>
+            <strong>v1.0.4（arm64-v8a）</strong>
           </div>
           <div class="meta-item">
             <span>檔案大小</span>
@@ -605,7 +605,7 @@
         <div class="sha-row">
           <div>
             <strong>SHA-256：</strong>
-            <span class="sha-text" id="shaValue">9A20058E6C9BAECFE89F83889AEA52E39E0AE315BE5F14897B848A6CB63913F2</span>
+            <span class="sha-text" id="shaValue">8CB310CB447B23299551DDFC0AED5B64EAE83E476BC6A3E6D4B3863BE5320B58</span>
           </div>
           <button class="copy-btn" type="button" id="copyShaBtn">複製雜湊</button>
         </div>
@@ -941,14 +941,28 @@
     <!-- Changelog -->
     <section class="block" id="changelog">
       <h2 class="section-title">版本更新說明</h2>
-      <p class="section-sub">最新版 APK 可直接覆蓋舊版安裝，原本儲存在手機內的商品與效期資料皆會保留。</p>
+      <p class="section-sub">自 <strong>v1.0.4</strong> 起改用永久固定正式簽章，未來更新皆可直接覆蓋升級並保留資料（從 v1.0.3 或更早版本升級至 v1.0.4 請先匯出備份並移除舊版一次）。</p>
 
       <div class="changelog-list">
         <article class="release-card latest">
           <div class="release-head">
+            <a class="release-ver" href="https://github.com/snow30093/expiry_app/releases/tag/v1.0.4" target="_blank" rel="noopener">
+              <span>v1.0.4</span>
+              <span class="ver-tag latest">最新版本</span>
+            </a>
+            <span class="release-date">2026-12-16</span>
+          </div>
+          <ul>
+            <li><strong>啟用永久固定正式簽章</strong>：改以專屬正式憑證（<code>CN=snow30093</code>）簽署 APK，徹底解決覆蓋更新時出現「未安裝應用程式」的問題；自本版本起往後更新皆可直接覆蓋升級並保留資料。</li>
+            <li><strong>一次性的舊版升級提醒</strong>：若手機目前為 <code>v1.0.3</code> 或更早版本，請先點右上角「⋮ → 匯出」備份 <code>.xlsx</code>、移除舊版後安裝 <code>v1.0.4</code> 再匯入即可。</li>
+          </ul>
+        </article>
+
+        <article class="release-card">
+          <div class="release-head">
             <a class="release-ver" href="https://github.com/snow30093/expiry_app/releases/tag/v1.0.3" target="_blank" rel="noopener">
               <span>v1.0.3</span>
-              <span class="ver-tag latest">最新版本</span>
+              <span class="ver-tag">歷史版本</span>
             </a>
             <span class="release-date">2026-12-15</span>
           </div>
