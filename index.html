@@ -787,16 +787,37 @@
 
     @media (max-width: 600px) {
       .container { padding: 0 18px; }
-      .top-nav { height: 58px; }
-      .nav-link { padding: 6px 10px; font-size: 0.84rem; }
-      .band { align-items: flex-start; padding: 78px 0 calc(92px + env(safe-area-inset-bottom)); }
-      .hero-band { align-items: center; flex-direction: column; justify-content: center; padding: 76px 0 calc(86px + env(safe-area-inset-bottom)); }
-      .hero-lockup { flex-wrap: wrap; gap: 16px; }
-      .hero-copy { padding-left: 0; max-width: 100%; }
+      .top-nav {
+        height: 56px;
+        background: linear-gradient(180deg, rgba(18, 15, 12, 0.9) 0%, rgba(18, 15, 12, 0.58) 72%, transparent 100%);
+      }
+      .nav-inner { gap: 8px; }
+      .brand { gap: 7px; font-size: 0.95rem; letter-spacing: 0.1em; }
+      .brand-seal { width: 22px; height: 22px; font-size: 0.78rem; }
+      .nav-links { gap: 2px; }
+      .nav-link { padding: 6px 8px; font-size: 0.84rem; letter-spacing: 0.06em; }
+      .nav-link::after { left: 8px; right: 8px; }
+      .nav-link-ext { display: none; }
+      .band { align-items: flex-start; padding: 80px 0 calc(96px + env(safe-area-inset-bottom)); }
+      .hero-band {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 80px 0 calc(96px + env(safe-area-inset-bottom));
+      }
+      .hero-lockup { flex-wrap: wrap; gap: 14px 18px; margin-bottom: 22px; }
+      .hero-calli { width: 70px; }
+      .hero-side { gap: 10px; padding-top: 2px; }
+      .hero-sub-v { font-size: 0.86rem; letter-spacing: 0.28em; }
+      .hero-copy { padding-top: 2px; padding-left: 0; max-width: 100%; }
+      .hero-en { font-size: 0.74rem; margin-bottom: 6px; }
+      .hero-lead { font-size: 0.92rem; line-height: 1.72; }
+      .hero-actions { gap: 10px; }
       .feature-grid { grid-template-columns: 1fr; }
       .sec-actions .btn,
-      .hero-actions .btn { width: 100%; }
-      .scroll-cue { position: relative; left: auto; bottom: auto; transform: none; margin: 24px auto 0; }
+      .hero-actions .btn { width: 100%; padding: 11px 18px; font-size: 0.9rem; }
+      .scroll-cue { position: relative; left: auto; bottom: auto; transform: none; margin: 18px auto 0; gap: 6px; }
+      .scroll-cue-line { height: 20px; }
     }
 
     /* 無縫子頁覆蓋層（讓音樂播放器常駐不中斷） */
@@ -1383,7 +1404,7 @@
         <a class="nav-link" href="#sec-starsand" data-scroll="sec-starsand">星砂</a>
         <a class="nav-link" href="#sec-expiry" data-scroll="sec-expiry">效期</a>
         <a class="nav-link" href="#sec-about" data-scroll="sec-about">關於</a>
-        <a class="nav-link" href="https://github.com/snow30093" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-link nav-link-ext" href="https://github.com/snow30093" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
