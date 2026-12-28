@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="星砂 FPS 測試">
+<meta name="apple-mobile-web-app-title" content="星砂倖存者｜第一人稱版">
 <link rel="apple-touch-icon" href="../game/apple-touch-icon.png">
-<title>星砂倖存者｜第一關 FPS 測試版</title>
+<title>星砂倖存者｜第一人稱版</title>
 <style>
   :root {
     --accent: #d8442c;
@@ -378,7 +378,7 @@
 <body>
 <div id="game"><canvas id="c" tabindex="-1"></canvas></div>
 
-<nav id="topbar" aria-label="測試頁快捷功能">
+<nav id="topbar" aria-label="快捷功能">
   <button id="fs-top" class="topbtn" type="button" tabindex="-1" aria-label="進入全螢幕">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsi-top" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
     <span id="fst-top">全螢幕</span>
@@ -392,9 +392,9 @@
 <div id="load">
   <div class="title-wrap">
     <h1>星砂倖存者</h1>
-    <span class="badge">第一關 CS 化測試版</span>
+    <span class="badge">第一人稱 3D 正式版</span>
   </div>
-  <div id="sub">死寂小鎮 · 第一人稱射擊原型</div>
+  <div id="sub">六大災變區域 · 五階裝備掉落 · 金幣強化 +1～+9</div>
   <div id="track"><div id="bar"></div></div>
   <div id="state" role="status">準備中…</div>
   <div id="note">首次載入需下載網頁版資源，進入遊戲後點擊畫面即可鎖定滑鼠瞄準</div>
@@ -403,10 +403,10 @@
   <div id="keys-desk" class="hint-box" aria-label="鍵位操作快查">
     <span class="kitem"><kbd>WASD</kbd>移動</span>
     <span class="kitem"><kbd>滑鼠</kbd>瞄準</span>
-    <span class="kitem"><kbd>左鍵</kbd>開火</span>
+    <span class="kitem"><kbd>左鍵</kbd>射擊</span>
     <span class="kitem"><kbd>右鍵</kbd>瞄準</span>
     <span class="kitem"><kbd>R</kbd>換彈</span>
-    <span class="kitem"><kbd>1-3</kbd>切槍</span>
+    <span class="kitem"><kbd>1-3</kbd>切武器</span>
     <span class="kitem"><kbd>Space</kbd>跳</span>
     <span class="kitem"><kbd>Ctrl</kbd>蹲</span>
     <span class="kitem"><kbd>F</kbd>手電筒</span>
@@ -422,7 +422,7 @@
 
 <div id="a2hs" role="dialog" aria-labelledby="a2hs-t">
   <b id="a2hs-t">用全螢幕玩得更順手</b>
-  點 Safari 的分享按鈕<svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg>，選「加入主畫面」，之後從主畫面圖示開啟，就能滿版遊玩 FPS 測試版。
+  點 Safari 的分享按鈕<svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg>，選「加入主畫面」，之後從主畫面圖示開啟，就能滿版遊玩第一人稱版。
   <div class="row">
     <button type="button" id="a2hs-never">不再提示</button>
     <button type="button" class="ok" id="a2hs-ok">知道了</button>
@@ -474,7 +474,7 @@
     .then(start)
     .catch(function (e) {
       console.error(e);
-      fail('遊戲檔案清單載入失敗（找不到 ' + base + '/build.json），請確認測試版已建置或檢查網路後重新整理。');
+      fail('遊戲檔案清單載入失敗（找不到 ' + base + '/build.json），請確認檔案已建置或檢查網路後重新整理。');
     });
 
   function start(b) {
@@ -491,7 +491,7 @@
         streamingAssetsUrl: base + '/StreamingAssets',
         companyName: 'Starsand',
         productName: 'Starsand Survivors',
-        productVersion: '1.0-fps-test',
+        productVersion: '1.0-fps',
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, phone ? 3 : 2),
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: true
@@ -500,7 +500,7 @@
         $('bar').style.width = pct + '%';
         $('state').textContent = p < 0.9
           ? '下載遊戲資料 ' + Math.round(p / 0.9 * 100) + '%'
-          : '解壓縮並啟動第一關 FPS 原型，請稍候…';
+          : '解壓縮並啟動第一人稱版，請稍候…';
       }).then(function (inst) {
         window.unityInstance = inst;
         $('bar').style.width = '100%';
