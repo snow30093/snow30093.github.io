@@ -1,6 +1,6 @@
 {
-  "loader": "Build/mobile.75971011a0.loader.js",
-  "data": "Build/mobile.ef81bdb71f.data.unityweb",
+  "loader": "Build/mobile.4b9c884864.loader.js",
+  "data": "Build/mobile.d007d0a793.data.unityweb",
   "framework": "Build/mobile.9c85824839.framework.js.unityweb",
-  "code": "Build/mobile.1b63cbc5d3.wasm.unityweb"
+  "code": "Build/mobile.ecb898018a.wasm.unityweb"
 }
