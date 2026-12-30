@@ -1,6 +1,6 @@
 {
-  "loader": "Build/desktop.e5f9226610.loader.js",
-  "data": "Build/desktop.233ac0b1bf.data.unityweb",
-  "framework": "Build/desktop.bc70950f85.framework.js.unityweb",
-  "code": "Build/desktop.814847888f.wasm.unityweb"
+  "loader": "Build/desktop.23a442e022.loader.js",
+  "data": "Build/desktop.3beb8e4973.data.unityweb",
+  "framework": "Build/desktop.4274a9b11e.framework.js.unityweb",
+  "code": "Build/desktop.21923336d0.wasm.unityweb"
 }
